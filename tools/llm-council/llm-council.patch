@@ -58,7 +58,7 @@ index a9cf7c4..f7d47ab 100644
  # Data directory for conversation storage
  DATA_DIR = "data/conversations"
 diff --git a/backend/council.py b/backend/council.py
-index 5069abe..e55b5b9 100644
+index 5069abe..e9b5698 100644
 --- a/backend/council.py
 +++ b/backend/council.py
 @@ -2,7 +2,7 @@
@@ -70,7 +70,16 @@ index 5069abe..e55b5b9 100644
  
  
  async def stage1_collect_responses(user_query: str) -> List[Dict[str, Any]]:
-@@ -159,17 +159,22 @@ Provide a clear, well-reasoned final answer that represents the council's collec
+@@ -154,22 +154,30 @@ Your task as Chairman is to synthesize all of this information into a single, co
+ - The peer rankings and what they reveal about response quality
+ - Any patterns of agreement or disagreement
+ 
+-Provide a clear, well-reasoned final answer that represents the council's collective wisdom:"""
++Provide a clear, well-reasoned final answer that represents the council's collective wisdom.
++
++Then end with a section headed exactly "## Disagreements": up to 5 one-line bullets, each naming the models that
++disagree and on what, strongest first (write "none" if they agree). Use the language of the original question:"""
+ 
      messages = [{"role": "user", "content": chairman_prompt}]
  
      # Query the chairman model
@@ -96,7 +105,7 @@ index 5069abe..e55b5b9 100644
          "response": response.get('content', '')
      }
  
-@@ -274,8 +279,8 @@ Title:"""
+@@ -274,8 +282,8 @@ Title:"""
  
      messages = [{"role": "user", "content": title_prompt}]
  
