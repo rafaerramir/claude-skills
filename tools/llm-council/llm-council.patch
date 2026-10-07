@@ -1,0 +1,300 @@
+diff --git a/backend/config.py b/backend/config.py
+index a9cf7c4..f7d47ab 100644
+--- a/backend/config.py
++++ b/backend/config.py
+@@ -1,26 +1,40 @@
+-"""Configuration for the LLM Council."""
++"""Configuration for the LLM Council.
++
++Local change (2026-10-07): members run on subscription CLIs (see openrouter.py), not OpenRouter.
++Every value can be overridden in .env or the environment.
++"""
+ 
+ import os
++from pathlib import Path
+ from dotenv import load_dotenv
+ 
+ load_dotenv()
+ 
+-# OpenRouter API key
+-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
+ 
+-# Council members - list of OpenRouter model identifiers
+-COUNCIL_MODELS = [
+-    "openai/gpt-5.1",
+-    "google/gemini-3-pro-preview",
+-    "anthropic/claude-sonnet-4.5",
+-    "x-ai/grok-4",
+-]
++def _list(name: str, default: str) -> list:
++    return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
++
++
++_NPM_ROOT = Path(os.getenv("APPDATA", "")) / "npm" / "node_modules"
++
++# CLI entry points (npm global installs)
++CODEX_JS = os.getenv("COUNCIL_CODEX_JS", str(_NPM_ROOT / "@openai" / "codex" / "bin" / "codex.js"))
++CLAUDE_EXE = os.getenv(
++    "COUNCIL_CLAUDE_EXE", str(_NPM_ROOT / "@anthropic-ai" / "claude-code" / "bin" / "claude.exe")
++)
++
++# Seconds before a member's CLI call is killed (high reasoning can be slow)
++CLI_TIMEOUT = float(os.getenv("COUNCIL_CLI_TIMEOUT", "600"))
++
++# Council members: codex[:<model>][@<effort>] | claude:<opus|sonnet|haiku>
++COUNCIL_MODELS = _list("COUNCIL_MODELS", "codex@medium,codex@high,claude:opus,claude:sonnet")
+ 
+-# Chairman model - synthesizes final response
+-CHAIRMAN_MODEL = "google/gemini-3-pro-preview"
++# Chairman - synthesizes final response; the fallback answers if the chairman fails
++CHAIRMAN_MODEL = os.getenv("COUNCIL_CHAIRMAN", "claude:opus")
++CHAIRMAN_FALLBACK = os.getenv("COUNCIL_CHAIRMAN_FALLBACK", "codex@high")
+ 
+-# OpenRouter API endpoint
+-OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"
++# Short conversation titles for the web UI
++TITLE_MODEL = os.getenv("COUNCIL_TITLE_MODEL", "codex@low")
+ 
+ # Data directory for conversation storage
+ DATA_DIR = "data/conversations"
+diff --git a/backend/council.py b/backend/council.py
+index 5069abe..e55b5b9 100644
+--- a/backend/council.py
++++ b/backend/council.py
+@@ -2,7 +2,7 @@
+ 
+ from typing import List, Dict, Any, Tuple
+ from .openrouter import query_models_parallel, query_model
+-from .config import COUNCIL_MODELS, CHAIRMAN_MODEL
++from .config import COUNCIL_MODELS, CHAIRMAN_MODEL, CHAIRMAN_FALLBACK, TITLE_MODEL
+ 
+ 
+ async def stage1_collect_responses(user_query: str) -> List[Dict[str, Any]]:
+@@ -159,17 +159,22 @@ Provide a clear, well-reasoned final answer that represents the council's collec
+     messages = [{"role": "user", "content": chairman_prompt}]
+ 
+     # Query the chairman model
+-    response = await query_model(CHAIRMAN_MODEL, messages)
++    chairman = CHAIRMAN_MODEL
++    response = await query_model(chairman, messages)
++
++    if response is None and CHAIRMAN_FALLBACK and CHAIRMAN_FALLBACK != chairman:
++        chairman = CHAIRMAN_FALLBACK
++        response = await query_model(chairman, messages)
+ 
+     if response is None:
+         # Fallback if chairman fails
+         return {
+-            "model": CHAIRMAN_MODEL,
++            "model": chairman,
+             "response": "Error: Unable to generate final synthesis."
+         }
+ 
+     return {
+-        "model": CHAIRMAN_MODEL,
++        "model": chairman,
+         "response": response.get('content', '')
+     }
+ 
+@@ -274,8 +279,8 @@ Title:"""
+ 
+     messages = [{"role": "user", "content": title_prompt}]
+ 
+-    # Use gemini-2.5-flash for title generation (fast and cheap)
+-    response = await query_model("google/gemini-2.5-flash", messages, timeout=30.0)
++    # Use a fast, low-effort member for title generation
++    response = await query_model(TITLE_MODEL, messages, timeout=90.0)
+ 
+     if response is None:
+         # Fallback to a generic title
+diff --git a/backend/main.py b/backend/main.py
+index e33ce59..e23766e 100644
+--- a/backend/main.py
++++ b/backend/main.py
+@@ -196,4 +196,5 @@ async def send_message_stream(conversation_id: str, request: SendMessageRequest)
+ 
+ if __name__ == "__main__":
+     import uvicorn
+-    uvicorn.run(app, host="0.0.0.0", port=8001)
++    # Loopback only: the backend drives the owner's subscriptions (local change, 2026-10-07)
++    uvicorn.run(app, host="127.0.0.1", port=8001)
+diff --git a/backend/openrouter.py b/backend/openrouter.py
+index 118fb0b..904577a 100644
+--- a/backend/openrouter.py
++++ b/backend/openrouter.py
+@@ -1,52 +1,115 @@
+-"""OpenRouter API client for making LLM requests."""
++"""Subscription CLI client for the LLM Council.
+ 
+-import httpx
+-from typing import List, Dict, Any, Optional
+-from .config import OPENROUTER_API_KEY, OPENROUTER_API_URL
++Replaces the original OpenRouter HTTP client (local change, 2026-10-07). Calls are routed to the
++official CLIs, so they run on the owner's subscriptions instead of paid API credits:
++
++    codex[:<model>][@<effort>]   ->  `codex exec`   (ChatGPT plan; no model = the plan's default)
++    claude:<model>               ->  `claude -p`    (Claude plan; opus | sonnet | haiku)
++
++Both run in an empty temporary directory with no tools, no project rules and no saved session.
++query_model / query_models_parallel keep their original signatures and return shapes.
++"""
++
++import asyncio
++import tempfile
++from pathlib import Path
++from typing import List, Dict, Any, Optional, Tuple
++
++from .config import CODEX_JS, CLAUDE_EXE, CLI_TIMEOUT
++
++
++def _render(messages: List[Dict[str, str]]) -> str:
++    """Flatten chat messages into one prompt (the council only ever sends one user message)."""
++    if len(messages) == 1:
++        return messages[0]["content"]
++    return "\n\n".join(f"[{m['role']}]\n{m['content']}" for m in messages)
++
++
++async def _run(argv: List[str], prompt: str, cwd: str, timeout: float) -> Tuple[int, str, str]:
++    proc = await asyncio.create_subprocess_exec(
++        *argv,
++        cwd=cwd,
++        stdin=asyncio.subprocess.PIPE,
++        stdout=asyncio.subprocess.PIPE,
++        stderr=asyncio.subprocess.PIPE,
++    )
++    try:
++        out, err = await asyncio.wait_for(proc.communicate(prompt.encode("utf-8")), timeout)
++    except asyncio.TimeoutError:
++        proc.kill()
++        await proc.wait()
++        raise RuntimeError(f"timed out after {timeout:.0f}s")
++    return proc.returncode, out.decode("utf-8", "replace"), err.decode("utf-8", "replace")
++
++
++async def _query_codex(spec: str, prompt: str, timeout: float) -> str:
++    body, _, effort = spec.partition("@")
++    _, _, model = body.partition(":")
++    with tempfile.TemporaryDirectory(prefix="council-codex-") as work:
++        last = Path(work) / "last-message.txt"
++        argv = [
++            "node", CODEX_JS, "exec",
++            "--skip-git-repo-check", "--ephemeral", "--ignore-rules",
++            "--sandbox", "read-only", "--color", "never",
++            "-C", work, "-o", str(last),
++        ]
++        if model:
++            argv += ["-m", model]
++        if effort:
++            argv += ["-c", f'model_reasoning_effort="{effort}"']
++        argv.append("-")  # prompt on stdin
++        code, _, err = await _run(argv, prompt, work, timeout)
++        if code != 0 or not last.exists():
++            raise RuntimeError(f"codex exit {code}: {err.strip()[-400:]}")
++        return last.read_text(encoding="utf-8").strip()
++
++
++async def _query_claude(spec: str, prompt: str, timeout: float) -> str:
++    _, _, model = spec.partition(":")
++    with tempfile.TemporaryDirectory(prefix="council-claude-") as work:
++        argv = [
++            CLAUDE_EXE, "-p",
++            "--model", model or "opus",
++            "--tools", "",
++            "--setting-sources", "",
++            "--strict-mcp-config",
++            "--no-session-persistence",
++            "--disable-slash-commands",
++            "--output-format", "text",
++        ]
++        code, out, err = await _run(argv, prompt, work, timeout)
++        if code != 0:
++            raise RuntimeError(f"claude exit {code}: {(err or out).strip()[-400:]}")
++        return out.strip()
+ 
+ 
+ async def query_model(
+     model: str,
+     messages: List[Dict[str, str]],
+-    timeout: float = 120.0
++    timeout: float = CLI_TIMEOUT
+ ) -> Optional[Dict[str, Any]]:
+     """
+-    Query a single model via OpenRouter API.
++    Query a single council member through its subscription CLI.
+ 
+     Args:
+-        model: OpenRouter model identifier (e.g., "openai/gpt-4o")
++        model: member spec, e.g. "codex@high" or "claude:opus"
+         messages: List of message dicts with 'role' and 'content'
+-        timeout: Request timeout in seconds
++        timeout: seconds before the CLI process is killed
+ 
+     Returns:
+-        Response dict with 'content' and optional 'reasoning_details', or None if failed
++        Response dict with 'content' and 'reasoning_details' (always None here), or None if failed
+     """
+-    headers = {
+-        "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+-        "Content-Type": "application/json",
+-    }
+-
+-    payload = {
+-        "model": model,
+-        "messages": messages,
+-    }
+-
++    prompt = _render(messages)
+     try:
+-        async with httpx.AsyncClient(timeout=timeout) as client:
+-            response = await client.post(
+-                OPENROUTER_API_URL,
+-                headers=headers,
+-                json=payload
+-            )
+-            response.raise_for_status()
+-
+-            data = response.json()
+-            message = data['choices'][0]['message']
+-
+-            return {
+-                'content': message.get('content'),
+-                'reasoning_details': message.get('reasoning_details')
+-            }
++        if model.startswith("codex"):
++            content = await _query_codex(model, prompt, timeout)
++        elif model.startswith("claude"):
++            content = await _query_claude(model, prompt, timeout)
++        else:
++            raise ValueError("unknown member spec (expected codex... or claude:...)")
++        if not content:
++            raise RuntimeError("empty answer")
++        return {"content": content, "reasoning_details": None}
+ 
+     except Exception as e:
+         print(f"Error querying model {model}: {e}")
+@@ -58,22 +121,10 @@ async def query_models_parallel(
+     messages: List[Dict[str, str]]
+ ) -> Dict[str, Optional[Dict[str, Any]]]:
+     """
+-    Query multiple models in parallel.
+-
+-    Args:
+-        models: List of OpenRouter model identifiers
+-        messages: List of message dicts to send to each model
++    Query multiple council members in parallel.
+ 
+     Returns:
+-        Dict mapping model identifier to response dict (or None if failed)
++        Dict mapping member spec to response dict (or None if failed)
+     """
+-    import asyncio
+-
+-    # Create tasks for all models
+-    tasks = [query_model(model, messages) for model in models]
+-
+-    # Wait for all to complete
+-    responses = await asyncio.gather(*tasks)
+-
+-    # Map models to their responses
++    responses = await asyncio.gather(*(query_model(model, messages) for model in models))
+     return {model: response for model, response in zip(models, responses)}
