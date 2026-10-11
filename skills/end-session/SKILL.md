@@ -5,7 +5,7 @@ description: 'Trigger words: "End Session" or "Cerrar sesión" (any case, any se
 
 # End Session
 
-The counterpart of `new-session`. It runs inside the current conversation and cannot open a new one: the owner opens
+The counterpart of `usipdip-continue` ("New Session"). It runs inside the current conversation and cannot open a new one: the owner opens
 the new session in the app (Ctrl+N) and types "New Session". The order is `wiki/vault-sync.md` "End, in this order";
 this skill adds the checks that make the handoff true. Project: the main checkout
 `C:\Users\Shysa\OneDrive\Escritorio\CapitalWave 1.0\disclosure-platform` (PowerShell, absolute paths).
@@ -31,8 +31,9 @@ Before each note: `git status --short <note>`; if another session has it dirty, 
 4. **New raw logs** this session: a row each in `raw/logs/index.md` (file, what, captured UTC, SHA-256 first/last 8, note).
 5. **Handoff:** run the project `/handoff` command (replace `outputs/handoffs/latest.md`, never append). It must carry:
    `## State` (server commit per service, alembic, master, unmerged branches, the owner's untracked files),
-   `## Done` (this session only), `## Running on the server`, `## Next` (in order, each with the exact command and whose
-   yes), `## Owner decisions open`, `## Traps` (keep live ones, prune solved). Name this session's ECC save file.
+   `## Done` (this session only), `## Running on the server`, `## Next` (**3 items, one line each**, whose yes; the rest
+   of the queue lives in `pending.md`), `## Owner decisions open`, `## Traps` (**only the coming work's**; general ones
+   live in `docs/notes/operating-traps.md`). The hook injects State, Next, decisions, Traps and Running every start.
 6. **`/vault-index`** only if a knowledge note was added, moved or renamed.
 
 ## 3 · Code graph, commit, memory
