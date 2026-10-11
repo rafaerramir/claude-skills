@@ -1,0 +1,51 @@
+---
+name: end-session
+description: 'Trigger words: "End Session" or "Cerrar sesión" (any case, any session, any folder). Close a USIPDIP session so the next one can start cold with "New Session": verify the live state (git, server, running jobs), bring the notes up to date (session log, pending, integration status, handoff), refresh the code graph if code changed, commit the notes with explicit paths, and tell the owner how to open the new session. Use whenever the owner asks to end, close or wrap up the session, or to prepare the notes for a new one.'
+---
+
+# End Session
+
+The counterpart of `new-session`. It runs inside the current conversation and cannot open a new one: the owner opens
+the new session in the app (Ctrl+N) and types "New Session". The order is `wiki/vault-sync.md` "End, in this order";
+this skill adds the checks that make the handoff true. Project: the main checkout
+`C:\Users\Shysa\OneDrive\Escritorio\CapitalWave 1.0\disclosure-platform` (PowerShell, absolute paths).
+
+Nothing here deploys, applies, starts or stops anything: if a job is still running, record it, do not wait on it.
+
+## 1 · Verify what the notes will claim (read-only)
+- Time from PowerShell `(Get-Date).ToUniversalTime()`, never Git Bash.
+- Git: `git branch --show-current`, `git rev-parse --short master`, `git status --short`, `git log --oneline -10`,
+  `git worktree list`; unmerged branches made this session (`git branch --no-merged master`).
+- Server: `.\infra\scripts\usipdip.ps1 status`; the deployed commit (`ssh -i ~/.ssh/oracle_usipdip ubuntu@150.136.175.163
+  "cd ~/usipdip && git rev-parse --short HEAD"`), alembic head (`usipdip.ps1 sql "select version_num from alembic_version;"`).
+- Every claim keeps its level: code exists · tests pass · merged · deployed · job completed · data verified.
+
+## 2 · Notes, in this order (small edits in place; never re-grow history on top)
+Before each note: `git status --short <note>`; if another session has it dirty, touch only your own lines.
+1. **Session log** `docs/notes/session-log-<UTC date>.md` (create it with the YAML of `CLAUDE.md` and add it to
+   `docs/notes/index.md` if new): one section per piece of work — what ran, numbers, logs (`raw/logs/...`), tests and
+   results, what was not run and why.
+2. **`docs/notes/pending.md`** top block: tick what finished → it lives in the session log → delete its line; edit open
+   items in place, one line each, with the exact next action and whose yes it needs.
+3. **Plans:** the `outputs/planning/integration-status.md` "Now" line; mark finished steps in the audit plan.
+4. **New raw logs** this session: a row each in `raw/logs/index.md` (file, what, captured UTC, SHA-256 first/last 8, note).
+5. **Handoff:** run the project `/handoff` command (replace `outputs/handoffs/latest.md`, never append). It must carry:
+   `## State` (server commit per service, alembic, master, unmerged branches, the owner's untracked files),
+   `## Done` (this session only), `## Running on the server`, `## Next` (in order, each with the exact command and whose
+   yes), `## Owner decisions open`, `## Traps` (keep live ones, prune solved). Name this session's ECC save file.
+6. **`/vault-index`** only if a knowledge note was added, moved or renamed.
+
+## 3 · Code graph, commit, memory
+- Code changed on `master` this session: `.\infra\scripts\graphify.ps1 update .`; if the `wiki/graph/` snapshot is kept
+  for the day, replace it and its commit line in `wiki/graph/index.md`.
+- Notes are CRLF, UTF-8 without BOM: normalise the files you edited, then `git diff --stat` must show only your lines.
+- Commit on `master` with explicit paths only (`git commit -m "Notes <date>: …" -- <paths>`); never `.gitignore` or the
+  owner's untracked folders; no push unless the owner asks.
+- Memory: only durable cross-session facts (update the existing file; one line in `MEMORY.md`).
+
+## 4 · Reply to the owner (Spanish)
+- **Sesión cerrada:** what was completed, at its true level (code / tests / merged / deployed / job done / data verified).
+- **Estado para la próxima sesión:** server commit, running jobs, the first item of Next.
+- **Espera de ti:** each decision or command that needs the owner's yes.
+- **Para continuar:** "Abre una sesión nueva (Ctrl+N) y escribe **New Session**." Obsidian sync runs by itself when this
+  session ends (SessionEnd hook); run it by hand only if `~/.claude/usipdip-obsidian-sync.log` shows a failure.
