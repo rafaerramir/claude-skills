@@ -28,8 +28,9 @@ Before each note: `git status --short <note>`; if another session has it dirty, 
 2. **`docs/notes/pending.md`** top block: tick what finished → it lives in the session log → delete its line; edit open
    items in place, one line each, with the exact next action and whose yes it needs.
 3. **Plans:** the `outputs/planning/integration-status.md` "Now" line; mark finished steps in the audit plan.
-4. **Wiki check** (added 13 Oct 2026: `wiki/` had drifted 7 → 13 Oct because no step touched it). List the `updated:`
-   line of each note in `wiki/index.md`, then refresh only what this session made untrue:
+4. **Vault check, every session: `wiki/`, `outputs/`, `raw/`** (added 13 Oct 2026: `wiki/` had drifted 7 → 13 Oct
+   because no step touched it). From `git diff --name-only <start commit>..HEAD` and the `updated:` line of each note in
+   `wiki/index.md`, refresh only what this session made untrue:
    - `wiki/current-context.md` state box: always, if the server commit, `master`, or a long load changed. Move the old
      box **word for word** to the top of `wiki/current-context-history.md` (with its origin commit), then write the new
      one (Spanish, ≤ 8 lines, links to the handoff and pending).
@@ -38,8 +39,13 @@ Before each note: `git status --short <note>`; if another session has it dirty, 
    - `wiki/application-scope.md`: the owner approved, dropped or reordered scope (A-items, Q-steps, L-items, phases).
    - `wiki/index.md`: the description and `updated:` of each note touched; mark the code graph stale if code merged and
      `graphify.ps1 update .` was not run.
-   Nothing changed for a note → leave it, and say so in the session log ("wiki: no change"). Never copy the session log
-   into the wiki: link it.
+   - `outputs/`: a line in the folder index for each deliverable added, moved or superseded; YAML `status:`/`updated:` of
+     a plan whose state changed (and a link to its replacement).
+   - `raw/`: a row in `raw/logs/index.md` or `raw/imports/index.md` for each new file; the "latest" line of
+     `raw/index.md`. Never edit raw content.
+   Nothing changed → leave it. One line in the session log for the result ("vault: wiki sin cambios · outputs: +1 plan ·
+   raw: sin cambios"). Never copy the session log into the wiki: link it. Cloud session without the PC: `usipdip-cloud` §5
+   (keep the two in step).
 5. **New raw logs** this session: a row each in `raw/logs/index.md` (file, what, captured UTC, SHA-256 first/last 8, note).
 6. **Handoff:** run the project `/handoff` command (replace `outputs/handoffs/latest.md`, never append). It must carry:
    `## State` (server commit per service, alembic, master, unmerged branches, the owner's untracked files),

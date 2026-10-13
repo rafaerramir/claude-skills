@@ -6,7 +6,8 @@ description: 'Trigger words: "New Session" or "USIPDIP Continue" (any case, any 
 # USIPDIP Continue (also "New Session")
 
 Runs inside the current conversation. Project: `C:\Users\Shysa\OneDrive\Escritorio\CapitalWave 1.0\disclosure-platform`
-(branch `master`); use absolute paths. If this session cannot reach that folder, say so in one line and stop.
+(branch `master`); use absolute paths. If this session cannot reach that folder: a cloud session with the repo cloned
+→ `usipdip-cloud`; otherwise say so in one line and stop.
 The state is never in this skill: it is in the notes, git and the server.
 
 ## 1 · Read (tier 0 is already in context)
@@ -14,6 +15,7 @@ The state is never in this skill: it is in the notes, git and the server.
   Next 1–3, Owner decisions, immediate Traps, Running, pending's top block, graph freshness). No hook block → run
   `python infra/scripts/session_context.py start` once. New Claude account (empty memory) → `docs/notes/account-transfer.md`.
 - **Tier 1:** `.\infra\scripts\usipdip.ps1 status` only.
+- **Vault orientation, once:** `raw/index.md` and the newest rows of `raw/logs/index.md` (newest evidence), `outputs/index.md`.
 - **Tier 2, only what the task touches, one section at a time:** the `pending.md` item, the
   `outputs/planning/integration-status.md` row, the audit plan phase, the newest session log (search, never whole).
 - **By trigger:** before a deploy, load, migration, deletion or server command → `docs/notes/operating-traps.md` and
