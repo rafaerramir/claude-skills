@@ -19,7 +19,8 @@ Last phase of the method: **plan** (`usipdip-plan`) → build → **ship** (this
 - Backend: the touched test files, then the related package; on the PC through the dev API container
   (memory "Testing a worktree": `docker cp` the backend into `usipdip-dev-api-1:/tmp` and run pytest there). Docker off →
   say so; CI runs them.
-- Frontend: `npm run typecheck` / Vitest for the touched components; never Playwright against shared or prod state.
+- Frontend (in `frontend/`, what CI runs): `npm run lint`, `npm run test` (Vitest), `npm run build` (type check);
+  never Playwright against shared or prod state.
 - Migrations: `alembic heads` = one head; upgrade + downgrade on the isolated dev database only.
 
 ## 3 · Two reviews

@@ -24,6 +24,9 @@ Then reinstall the third-party pieces listed in [third-party.md](third-party.md)
 | `skills/usipdip-ship` | USIPDIP branch → reviewed PR (triggers: "Ship", "prepara el PR"): tests, `/code-review` + CodeRabbit CLI, PR description; copy in USIPDIP `.claude/skills/` |
 | `skills/usipdip-source` | USIPDIP data-source onboarding (triggers: "nueva fuente"): legal gate, registry, pipeline on the six pillars; copy in USIPDIP `.claude/skills/` |
 | `skills/usipdip-deploy` | USIPDIP deploy preparation and verification (triggers: "deploy", "despliega"); the owner runs it; copy in USIPDIP `.claude/skills/` |
+| `skills/usipdip-page` | USIPDIP page/component work (triggers: "página", "UI"): impeccable, structure map first, checks; copy in USIPDIP `.claude/skills/` |
+| `skills/usipdip-migration` | USIPDIP Alembic migrations on the data pillars (triggers: "migración", "alembic"); copy in USIPDIP `.claude/skills/` |
+| `skills/usipdip-incident` | USIPDIP failure diagnosis and routed fix (triggers: "error", "falla", "caído"); copy in USIPDIP `.claude/skills/` |
 | `skills/usipdip-load` | USIPDIP one-off load lifecycle (triggers: "carga", "backfill"): dry run → yes → apply → coverage; copy in USIPDIP `.claude/skills/` |
 | `skills/usipdip-cloud` | The same routine for a cloud session (repo cloned in the container, no PC link); copy in USIPDIP `.claude/skills/` |
 | `projects/usipdip/commands` | `/handoff`, `/resume`, `/vault-index` for the USIPDIP project |
