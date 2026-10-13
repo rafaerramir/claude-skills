@@ -20,6 +20,8 @@ Then reinstall the third-party pieces listed in [third-party.md](third-party.md)
 |---|---|
 | `skills/council-cascade` | llm-council (GPT + Claude, peer-ranked) then ecc:council with project context |
 | `skills/usipdip-continue` | USIPDIP session routine (triggers: "New Session", "USIPDIP Continue"; `new-session` merged in 11 Oct 2026) |
+| `skills/usipdip-plan` | USIPDIP feature planning (triggers: "Plan", "Planifica"): plan card + checklist A–D, PRD template with Mermaid; copy in USIPDIP `.claude/skills/` |
+| `skills/usipdip-ship` | USIPDIP branch → reviewed PR (triggers: "Ship", "prepara el PR"): tests, `/code-review` + CodeRabbit CLI, PR description; copy in USIPDIP `.claude/skills/` |
 | `skills/usipdip-cloud` | The same routine for a cloud session (repo cloned in the container, no PC link); copy in USIPDIP `.claude/skills/` |
 | `projects/usipdip/commands` | `/handoff`, `/resume`, `/vault-index` for the USIPDIP project |
 | `tools/llm-council` | Patch + setup for the local llm-council fork (codex/claude CLIs instead of OpenRouter) |

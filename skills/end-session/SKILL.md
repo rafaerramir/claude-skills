@@ -27,7 +27,9 @@ Before each note: `git status --short <note>`; if another session has it dirty, 
    results, what was not run and why.
 2. **`docs/notes/pending.md`** top block: tick what finished → it lives in the session log → delete its line; edit open
    items in place, one line each, with the exact next action and whose yes it needs.
-3. **Plans:** the `outputs/planning/integration-status.md` "Now" line; mark finished steps in the audit plan.
+3. **Plans:** the `outputs/planning/integration-status.md` "Now" line; mark finished steps in the audit plan; each PRD
+   note (`outputs/planning/*-prd-*.md`) touched this session → its `status:` (draft → active on the owner's yes →
+   superseded/archived), its task table (PR links) and its line in `outputs/planning/index.md`.
 4. **Vault check, every session: `wiki/`, `outputs/`, `raw/`** (added 13 Oct 2026: `wiki/` had drifted 7 → 13 Oct
    because no step touched it). From `git diff --name-only <start commit>..HEAD` and the `updated:` line of each note in
    `wiki/index.md`, refresh only what this session made untrue:
