@@ -1,6 +1,6 @@
 ---
 name: end-session
-description: 'Trigger words: "End Session" or "Cerrar sesión" (any case, any session, any folder). Close a USIPDIP session so the next one can start cold with "New Session": verify the live state (git, server, running jobs), bring the notes up to date (session log, pending, integration status, handoff), refresh the code graph if code changed, commit the notes with explicit paths, and tell the owner how to open the new session. Use whenever the owner asks to end, close or wrap up the session, or to prepare the notes for a new one.'
+description: 'Trigger words: "End Session" or "Cerrar sesión" (any case, any session, any folder). Close a USIPDIP session so the next one can start cold with "New Session": verify the live state (git, server, running jobs), bring the notes up to date (session log, pending, integration status, wiki, handoff), refresh the code graph if code changed, commit the notes with explicit paths, and tell the owner how to open the new session. Use whenever the owner asks to end, close or wrap up the session, or to prepare the notes for a new one.'
 ---
 
 # End Session
@@ -28,12 +28,24 @@ Before each note: `git status --short <note>`; if another session has it dirty, 
 2. **`docs/notes/pending.md`** top block: tick what finished → it lives in the session log → delete its line; edit open
    items in place, one line each, with the exact next action and whose yes it needs.
 3. **Plans:** the `outputs/planning/integration-status.md` "Now" line; mark finished steps in the audit plan.
-4. **New raw logs** this session: a row each in `raw/logs/index.md` (file, what, captured UTC, SHA-256 first/last 8, note).
-5. **Handoff:** run the project `/handoff` command (replace `outputs/handoffs/latest.md`, never append). It must carry:
+4. **Wiki check** (added 13 Oct 2026: `wiki/` had drifted 7 → 13 Oct because no step touched it). List the `updated:`
+   line of each note in `wiki/index.md`, then refresh only what this session made untrue:
+   - `wiki/current-context.md` state box: always, if the server commit, `master`, or a long load changed. Move the old
+     box **word for word** to the top of `wiki/current-context-history.md` (with its origin commit), then write the new
+     one (Spanish, ≤ 8 lines, links to the handoff and pending).
+   - `wiki/project-architecture.md`: a new table, router, service, CI job, image or infra piece merged → one line each,
+     checked against the code (path), marked code-observed / deployed.
+   - `wiki/application-scope.md`: the owner approved, dropped or reordered scope (A-items, Q-steps, L-items, phases).
+   - `wiki/index.md`: the description and `updated:` of each note touched; mark the code graph stale if code merged and
+     `graphify.ps1 update .` was not run.
+   Nothing changed for a note → leave it, and say so in the session log ("wiki: no change"). Never copy the session log
+   into the wiki: link it.
+5. **New raw logs** this session: a row each in `raw/logs/index.md` (file, what, captured UTC, SHA-256 first/last 8, note).
+6. **Handoff:** run the project `/handoff` command (replace `outputs/handoffs/latest.md`, never append). It must carry:
    `## State` (server commit per service, alembic, master, unmerged branches, the owner's untracked files),
    `## Done` (this session only), `## Running on the server`, `## Next` (in order, each with the exact command and whose
    yes), `## Owner decisions open`, `## Traps` (keep live ones, prune solved). Name this session's ECC save file.
-6. **`/vault-index`** only if a knowledge note was added, moved or renamed.
+7. **`/vault-index`** only if a knowledge note was added, moved or renamed.
 
 ## 3 · Code graph, commit, memory
 - Code changed on `master` this session: `.\infra\scripts\graphify.ps1 update .`; if the `wiki/graph/` snapshot is kept
