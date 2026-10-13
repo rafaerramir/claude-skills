@@ -35,7 +35,9 @@ The state is never in this skill: it is in the notes, git and the server.
 ## 3 · Plan, then act
 **Feature lifecycle (13 Oct 2026, owner):** a page, source, module, table, migration or pipeline change → **`usipdip-plan`**
 (sizes S/M/L; a module gets a PRD note with Mermaid) → build on `claude/<slug>` → **`usipdip-ship`** (tests,
-`/code-review` + CodeRabbit CLI, PR description, compare link). This skill keeps only the session; those carry the work.
+`/code-review` + CodeRabbit CLI, PR description, compare link). Then **`usipdip-deploy`** (merged master → server) and
+**`usipdip-load`** (dry run → yes → apply → verified coverage); a new data source runs through **`usipdip-source`**
+inside its plan. This skill keeps only the session; those carry the work.
 Non-trivial change → a plan card (≤ 8 lines): `Objective · Files · Data effects · Tests · Rollback · Unknowns · Stop if
 … · Owner's yes for …`, closed by the `working-method.md` §5 checklist (A mini-PRD for a new page/source · B design ·
 C data pillars for schema/pipeline work · D delivery); a pillar gap is stated, never hidden. Reversible work (reading, branch code with tests, notes, dry runs): do it. Needs the owner: one

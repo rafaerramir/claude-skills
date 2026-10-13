@@ -41,7 +41,9 @@ the copy in the USIPDIP repo (`.claude/skills/usipdip-cloud/`) exists so cloud s
 ## 3 · Plan, then act
 **Feature lifecycle (13 Oct 2026, owner):** follow `usipdip-plan` (plan card, sizes S/M/L, PRD note for a module) and
 `usipdip-ship` (tests, `/code-review`, PR description) when this session has them; if not, read their `SKILL.md` in
-`.claude/skills/`. The CodeRabbit CLI is PC-only: the PR says "CodeRabbit: pendiente en el PC".
+`.claude/skills/`. The CodeRabbit CLI is PC-only: the PR says "CodeRabbit: pendiente en el PC". `usipdip-source` applies
+here in full (code and notes); `usipdip-deploy` and `usipdip-load` only to prepare the owner's commands and read what
+they paste.
 Plan card before any non-trivial change (≤ 8 lines): `Objective · Files · Data effects · Tests · Rollback · Unknowns
 and evidence · Stop if … · Owner's yes for …`, read with `docs/notes/working-method.md` (§3 data pillars for schema or
 pipeline work; the §5 checklist closes every card) and `docs/notes/toolchain.md` §1 (which tools exist; the PC-only
