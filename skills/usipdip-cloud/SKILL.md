@@ -40,7 +40,9 @@ the copy in the USIPDIP repo (`.claude/skills/usipdip-cloud/`) exists so cloud s
 
 ## 3 · Plan, then act
 Plan card before any non-trivial change (≤ 8 lines): `Objective · Files · Data effects · Tests · Rollback · Unknowns
-and evidence · Stop if … · Owner's yes for …`. Reversible work (code with tests, notes, reviews, dry-run reading): do it.
+and evidence · Stop if … · Owner's yes for …`, read with `docs/notes/working-method.md` (§3 data pillars for schema or
+pipeline work; the §5 checklist closes every card) and `docs/notes/toolchain.md` §1 (which tools exist; the PC-only
+ones are not in this container). Reversible work (code with tests, notes, reviews, dry-run reading): do it.
 
 **What the container can do:** code and tests on the branch, notes, CI fixes, PRs when the owner asks, watching a PR.
 **What it cannot:** server, `usipdip.ps1`, SSH, Docker, PowerShell, graphify, Obsidian sync, deploys, loads. Give the
@@ -85,6 +87,8 @@ open PRs. Server facts only from the owner's paste, marked as such. Every claim 
    - The `updated:` and description of each touched note in its index; code changed → mark the graph stale in
      `wiki/index.md` and put `.\infra\scripts\graphify.ps1 update .` in Next for the PC.
    - One line in the session log for the result ("vault: wiki sin cambios · outputs: +1 plan · raw: sin cambios").
+   - **Method and toolchain** (13 Oct 2026, in step with `end-session` 4b): an owner decision or a closed pillar gap →
+     `docs/notes/working-method.md`; a tool added, removed, upgraded or first used → `docs/notes/toolchain.md`.
 5. **Handoff** `outputs/handoffs/latest.md` (`/handoff` if this session has it; else by hand, replace, never append,
    ≤ ~150 lines): `## State` (this branch, its head, pushed or not, its PR; `main`; server facts with their source; the PC
    `master` needs a pull after the merge), `## Done`, `## Running on the server`, `## Next` (each with the exact command

@@ -21,7 +21,8 @@ The state is never in this skill: it is in the notes, git and the server.
 - **By trigger:** before a deploy, load, migration, deletion or server command → `docs/notes/operating-traps.md` and
   `docs/notes/working-agreements.md`. Code question → `.\infra\scripts\graphify.ps1 query "<q>" --budget 1000` first.
   Any page or component change → load `impeccable` before editing. Hook says STALE, or notes disagree with git/server
-  → read more and say so.
+  → read more and say so. **Before any plan** → `docs/notes/working-method.md` (§3 pillars when the schema or a
+  pipeline is touched; §5 checklist always) and `docs/notes/toolchain.md` §1 to pick the tools.
 - Never read a big file whole; filter output at the source but keep the failure message.
 
 ## 2 · Verify (read-only)
@@ -33,7 +34,8 @@ The state is never in this skill: it is in the notes, git and the server.
 
 ## 3 · Plan, then act
 Non-trivial change → a plan card (≤ 8 lines): `Objective · Files · Data effects · Tests · Rollback · Unknowns · Stop if
-… · Owner's yes for …`. Reversible work (reading, branch code with tests, notes, dry runs): do it. Needs the owner: one
+… · Owner's yes for …`, closed by the `working-method.md` §5 checklist (A mini-PRD for a new page/source · B design ·
+C data pillars for schema/pipeline work · D delivery); a pillar gap is stated, never hidden. Reversible work (reading, branch code with tests, notes, dry runs): do it. Needs the owner: one
 question with a recommendation, or the exact command when it starts a server container (Claude does not start or stop
 them). Two credible paths with real consequences → offer `council-cascade` only for costly, hard-to-reverse ones.
 

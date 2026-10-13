@@ -46,6 +46,11 @@ Before each note: `git status --short <note>`; if another session has it dirty, 
    Nothing changed → leave it. One line in the session log for the result ("vault: wiki sin cambios · outputs: +1 plan ·
    raw: sin cambios"). Never copy the session log into the wiki: link it. Cloud session without the PC: `usipdip-cloud` §5
    (keep the two in step).
+4b. **Method and toolchain check, every session** (added 13 Oct 2026): `docs/notes/working-method.md` — an owner
+   decision of §6 taken, or a pillar gap closed → update the row, the counts of §3.2 with their date, and `status:`;
+   `docs/notes/toolchain.md` — a skill, plugin, hook, CI job or integration added, removed, upgraded or first used →
+   its row and status (its §3 says who updates what). Nothing changed → one line in the session log ("método/toolchain:
+   sin cambios"). Keep `usipdip-cloud` §5 in step.
 5. **New raw logs** this session: a row each in `raw/logs/index.md` (file, what, captured UTC, SHA-256 first/last 8, note).
 6. **Handoff:** run the project `/handoff` command (replace `outputs/handoffs/latest.md`, never append). It must carry:
    `## State` (server commit per service, alembic, master, unmerged branches, the owner's untracked files),
