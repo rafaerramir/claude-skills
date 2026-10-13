@@ -43,7 +43,10 @@ Unsure between two sizes → take the larger. Several L modules at once → one 
   dry-run numbers expected, the owner's yes per action, rollback, notes to update.
 
 **PRD note (size L):** copy `prd-template.md`, fill every section, keep it ≤ ~200 lines; Mermaid diagrams must reflect
-the real code paths and tables (name them), not an ideal. Add the note to `outputs/planning/index.md` (and
+the real code paths and tables (name them), not an ideal. Starting point: `.\infra\scripts\graphify.ps1 export
+callflow-html` (Mermaid call-flow from the code graph, local, no LLM; first use → check where it writes and record it in
+`docs/notes/toolchain.md`) and `graphify.ps1 path "<A>" "<B>"` for one flow; copy only the relevant part and check it
+against the code. Add the note to `outputs/planning/index.md` (and
 `outputs/index.md` if that index lists plans). Status `draft` until the owner's yes, then `active`.
 
 ## 4 · Split into tasks
