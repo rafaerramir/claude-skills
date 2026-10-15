@@ -36,6 +36,9 @@ Then reinstall the third-party pieces listed in [third-party.md](third-party.md)
 ## Rules
 
 - Every skill, command or agent the owner creates goes here first; the live copy is a junction to it.
+- Exception (15 Oct 2026): USIPDIP-only skills (`usipdip-*` except `usipdip-continue`) get no junction — their live
+  copy is the project's `.claude\skills` (tracked in git for cloud sessions). After editing one here, run
+  `.\install.ps1 -Project "<USIPDIP checkout>"` to refresh the project copy, then commit it in the project.
 - Edit here, commit with a clear message, push. On other PCs: `git pull` (junctions pick it up).
 - Third-party and Anthropic cloud skills stay out; record them in `third-party.md`.
 - No secrets, tokens, `.env` values or personal data in any file.
