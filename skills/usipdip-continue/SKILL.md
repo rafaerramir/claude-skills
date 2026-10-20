@@ -10,6 +10,16 @@ Runs inside the current conversation. Project: `C:\Users\Shysa\OneDrive\Escritor
 → `usipdip-cloud`; otherwise say so in one line and stop.
 The state is never in this skill: it is in the notes, git and the server.
 
+## 0 · Which window is this (20 Oct 2026, owner)
+- **`New Session tarea <slug>`** (or the owner names a task) → **task window**: read ONLY
+  `outputs/handoffs/tasks/<slug>.md` and what it names. No hook block re-read, no handoff, no `pending.md`, no vault
+  orientation. Check its `Modelo recomendado` line against the model in use and say so in one line if they differ.
+  Work the brief with the skills it names; stop and report if it proves bigger than the brief. Close with
+  `end-session` §0 (task mode: an inbox report only).
+- **`New Session`** with no task → **orchestrator**: follow `usipdip-orchestrate` (it uses §1–§3 below once, then
+  writes briefs and dispatches). Open the reply with the queue and a model/effort recommendation per item
+  (`usipdip-orchestrate` §2).
+
 ## 1 · Read (tier 0 is already in context)
 - **Tier 0, never re-read:** `CLAUDE.md`, `MEMORY.md` and the SessionStart hook block (time, git, handoff age, State,
   Next 1–3, Owner decisions, immediate Traps, Running, pending's top block, graph freshness). No hook block → run

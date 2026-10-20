@@ -12,6 +12,16 @@ this skill adds the checks that make the handoff true. Project: the main checkou
 
 Nothing here deploys, applies, starts or stops anything: if a job is still running, record it, do not wait on it.
 
+## 0 · Task window: report to the orchestrator instead (20 Oct 2026, owner)
+If this window was opened with `New Session tarea <slug>`, skip §2–§3's notes: verify (§1, only what the task touched),
+then write `outputs/handoffs/inbox/<UTC date>-<slug>.md` (≤ 30 lines): `Tarea` · `Hecho` (each claim at its level:
+code · tests · merged · deployed · job done · data verified, with commit/PR/log paths) · `No hecho y por qué` ·
+`Abierto` (exact next action, whose yes) · `Datos nuevos` (numbers with their UTC time) · `Trampas encontradas`.
+Commit only that file (`git -c core.autocrlf=input -c core.safecrlf=false commit -- <path>`). Do not touch
+`pending.md`, the handoff, the session log, PRDs or the wiki: the orchestrator does that once at its sync. Reply:
+what was done at its level, then "Vuelve a la ventana del orquestador y escribe **sincroniza**." The orchestrator
+window itself closes with the full routine below.
+
 ## 1 · Verify what the notes will claim (read-only)
 - Time from PowerShell `(Get-Date).ToUniversalTime()`, never Git Bash.
 - Git: `git branch --show-current`, `git rev-parse --short master`, `git status --short`, `git log --oneline -10`,
@@ -73,5 +83,6 @@ Before each note: `git status --short <note>`; if another session has it dirty, 
 - **Sesión cerrada:** what was completed, at its true level (code / tests / merged / deployed / job done / data verified).
 - **Estado para la próxima sesión:** server commit, running jobs, the first item of Next.
 - **Espera de ti:** each decision or command that needs the owner's yes.
-- **Para continuar:** "Abre una sesión nueva (Ctrl+N) y escribe **New Session**." Obsidian sync runs by itself when this
+- **Para continuar:** "Abre una sesión nueva (Ctrl+N) y escribe **New Session**" (abre el siguiente orquestador; las tareas
+  van con **New Session tarea <slug>** desde su brief). Obsidian sync runs by itself when this
   session ends (SessionEnd hook); run it by hand only if `~/.claude/usipdip-obsidian-sync.log` shows a failure.
