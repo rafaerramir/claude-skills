@@ -29,6 +29,7 @@ Then reinstall the third-party pieces listed in [third-party.md](third-party.md)
 | `skills/usipdip-incident` | USIPDIP failure diagnosis and routed fix (triggers: "error", "falla", "caído"); copy in USIPDIP `.claude/skills/` |
 | `skills/usipdip-load` | USIPDIP one-off load lifecycle (triggers: "carga", "backfill"): dry run → yes → apply → coverage; copy in USIPDIP `.claude/skills/` |
 | `skills/usipdip-cloud` | The same routine for a cloud session (repo cloned in the container, no PC link); copy in USIPDIP `.claude/skills/` |
+| `skills/prompt-manual` | Prompt-building interview from the owner's two Spanish manuals (triggers: "Aplica el manual a esta idea", "manual de prompts"); any project; vault copy in USIPDIP `outputs/prompt-manuals/` |
 | `projects/usipdip/commands` | `/handoff`, `/resume`, `/vault-index` for the USIPDIP project |
 | `tools/llm-council` | Patch + setup for the local llm-council fork (codex/claude CLIs instead of OpenRouter) |
 | `third-party.md` | graphify, impeccable, ECC, cloud skills: source, version, reinstall |
