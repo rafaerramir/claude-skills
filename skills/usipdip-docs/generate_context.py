@@ -87,7 +87,7 @@ class FsTree:
         files: list[str] = []
         tracked = set(git(root, "ls-files", "--cached", "--others", "--exclude-standard").split("\n"))
         for f in tracked:
-            if f and (f.startswith(prefixes) or f in extra) and (root / f).is_file():
+            if f and (f.startswith(prefixes) or f in extra or re.match(r"^outputs/[^/]+\.md$", f)) and (root / f).is_file():
                 files.append(f)
         self.files = sorted(files)
 
@@ -290,7 +290,8 @@ ROOT_DOCS = ["CLAUDE.md", "PRODUCT.md", "DESIGN.md", "README.md", "docs/PIPELINE
 def manifest(t: Tree, root: Path, branch: str, behind: str) -> str:
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     grouped = {pfx: [f for f in t.files if f.startswith(pfx)] for pfx, _ in GROUPS}
-    md = [f for f in t.files if f.endswith(".md") and f.startswith(KNOW) and not any(f.startswith(p) for p, _ in GROUPS)
+    md = [f for f in t.files if f.endswith(".md") and (f.startswith(KNOW) or re.match(r"^outputs/[^/]+\.md$", f))
+          and not any(f.startswith(p) for p, _ in GROUPS)
           and "/claude-plans/" not in f and not f.endswith("usipdip-audit-bundle.md")
           and not re.search(r"^outputs/pr-.*\.md$", f)]
     texts = t.read_many(md)
