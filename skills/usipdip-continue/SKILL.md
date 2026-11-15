@@ -42,6 +42,9 @@ The state is never in this skill: it is in the notes, git and the server.
 - Server: `usipdip.ps1 status`, or one simple command per `ssh -i ~/.ssh/oracle_usipdip ubuntu@150.136.175.163` call.
 - Drift → fix the handoff's State/Next lines in place (check `git status --short outputs/handoffs/latest.md` first).
   A note's `status:` or the documents map wrong for what this session touches → `usipdip-docs` (light mode, §1).
+- **Orchestrator window only** (`New Session`, no task; never a task window): regenerate the context pack once at the start,
+  `usipdip-docs` §1 step 4 (`generate_context.py --server <commit from the hook block>`), so a reviewer always sees the state
+  this session starts from.
 
 ## 3 · Plan, then act
 **Feature lifecycle (13 Oct 2026, owner):** a page, source, module, table, migration or pipeline change → **`usipdip-plan`**

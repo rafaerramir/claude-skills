@@ -27,17 +27,19 @@ Input: `git diff --name-only <session start>..HEAD`, the inbox reports of this s
    callout. Only notes this session made untrue; never a sweep.
 3. **Open work found inside a document and absent from `pending.md`** (search by key words AND by reading the section) →
    one line in the top block of `pending.md`, exact next action, whose yes. Never delete or reword others' lines.
-4. **Regenerate the context pack** (always, ~8 s, writes only when the body changed):
+4. **Regenerate the context pack on EVERY use of this skill** (owner, 15 Nov 2026: it must be current whenever the skills
+   run; ~8 s; writes only when a body changed):
    `python -I C:\Users\Shysa\claude-skills\skills\usipdip-docs\generate_context.py --server <server commit>`
-   (server commit from the SessionStart hook block, the handoff, or `ssh ... "cd ~/usipdip && git rev-parse --short HEAD"`;
-   without it the "servidor" column is "—"). It writes `outputs/context-packs/implementation-inventory.md` (code at
-   `master`: routes, tables, Celery + beat, sources, lenses, pages, each compared with the server commit) and
-   `documents-manifest.md` (every knowledge document from the working tree). Both are generated: **never edit them by
-   hand**. They are for a newcomer or an AI auditor, entry point `outputs/context-packs/AUDITOR-START-HERE.md` (hand-written,
-   stable: edit it only when the reading order, rules or what-is-not-in-the-repo change). When the owner wants to hand the
-   pack to an outside AI that cannot read the repository, add `--bundle` (writes `usipdip-audit-bundle.md`: guide +
-   inventory + manifest + map in one file; on request only, not every session) and say it does not carry the documents'
-   own text.
+   Take the server commit from the SessionStart hook block ("Server (live, read-only ssh): commit ...") or the handoff. The
+   script **never contacts the server** (an unattended ssh from a script was refused by the permission classifier on 15 Nov).
+   `--server` omitted → it reuses the previous run's value and labels it "último conocido, no re-comprobado"; no value ever →
+   "no comprobado". It writes three generated files in `outputs/context-packs/` (**never edit them by hand**):
+   `implementation-inventory.md` (code at `master`: routes, tables, Celery + beat, sources, lenses, pages, each compared with
+   the server commit), `documents-manifest.md` (every knowledge document from the working tree) and `usipdip-audit-bundle.md`
+   (guide + inventory + manifest + map in one file, for an outside AI that cannot read the repository; it does not carry the
+   documents' own text; `--no-bundle` skips it). Entry point for a newcomer or an AI auditor: `AUDITOR-START-HERE.md`
+   (hand-written, stable: edit it only when the reading order, rules or what-is-not-in-the-repo change). Commit the generated
+   files with the notes (explicit paths).
 5. Nothing else changed → one line for the session log: "documentos: sin cambios; context pack: <escrito|sin cambios>".
 
 ### Status ladder and its evidence (never skip a rung, never overclaim)

@@ -164,7 +164,7 @@ def alembic_heads(t: Tree) -> tuple[int, list[str]]:
     return len(revs), sorted(revs - downs)
 
 
-def inventory(t: Tree, server: str | None, root: Path, branch: str, behind: str) -> str:
+def inventory(t: Tree, server: str | None, root: Path, branch: str, behind: str, rechecked: bool = True) -> str:
     diff = server_diff(root, server, t.ref)
     L: list[str] = []
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -177,7 +177,7 @@ def inventory(t: Tree, server: str | None, root: Path, branch: str, behind: str)
           "# Inventario de implementación (generado, no editar a mano)", "",
           f"> generado: {now} por `usipdip-docs/generate_context.py`", "",
           f"- **Qué describe:** el código en `{t.ref}` @ `{t.sha}`. Rama del checkout: `{branch}` ({behind}).",
-          f"- **Servidor:** {('commit `' + server + '`; la columna «servidor» compara el archivo con ese commit') if server else 'no comprobado (se ejecutó sin --server)'}.",
+          f"- **Servidor:** {('commit `' + server + '`; la columna «servidor» compara el archivo con ese commit' + ('' if rechecked else '; **último conocido, no re-comprobado en esta ejecución**')) if server else 'no comprobado (se ejecutó sin --server)'}.",
           "- **Nivel que prueba:** *el código existe* en ese commit y, si hay servidor, *es idéntico o distinto* del desplegado. "
           "**No prueba** que las pruebas pasen, que las tareas se ejecuten ni que los datos estén completos: eso está **sin comprobar** aquí "
           "(véase `outputs/handoffs/latest.md` y `docs/notes/pending.md` para lo medido).",
@@ -345,15 +345,25 @@ def bundle(root: Path, out: Path) -> str:
     return "\n".join(L) + "\n"
 
 
+def last_known_server(inv: Path) -> str | None:
+    """Server commit recorded by the previous run (never contacts the server; the caller says it is not re-checked)."""
+    if not inv.exists():
+        return None
+    m = re.search(r"Servidor:\*\* commit `([0-9a-f]{7,40})`", inv.read_text(encoding="utf-8"))
+    return m.group(1) if m else None
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--ref")
-    ap.add_argument("--server", help="commit running on the server (from the hook block or `git rev-parse` over ssh)")
+    ap.add_argument("--server",
+                    help="commit running on the server: pass it from the SessionStart hook block (it does the read-only ssh). "
+                         "This script never contacts the server. Omitted: the previous run's value, marked as not re-checked")
     ap.add_argument("--docs", choices=["worktree", "ref"], default="worktree",
                     help="where the documents manifest reads from (default: the working tree, where notes are edited)")
-    ap.add_argument("--bundle", action="store_true",
-                    help="also write usipdip-audit-bundle.md (one file for an outside AI); not run every session")
+    ap.add_argument("--no-bundle", action="store_true",
+                    help="skip usipdip-audit-bundle.md (one file for an outside AI; written on every run by default)")
     ap.add_argument("--root")
     ap.add_argument("--out", default="outputs/context-packs")
     a = ap.parse_args()
@@ -369,14 +379,16 @@ def main() -> None:
     branch = git(root, "branch", "--show-current").strip() or "(detached)"
     behind = git(root, "rev-list", "--count", f"HEAD..{ref}", check=False).strip()
     behind_txt = f"{behind} commits de `{ref}` que esta rama no tiene" if behind not in ("", "0") else f"al día con `{ref}`"
+    out = root / a.out
+    server, rechecked = a.server, True
+    if not server:
+        server, rechecked = last_known_server(out / "implementation-inventory.md"), False
     t = Tree(root, ref)
     docs = FsTree(root, KNOW + ("docs/", ".claude/"), ROOT_DOCS) if a.docs != "ref" else t
-    out = root / a.out
-    r1 = write_if_changed(out / "implementation-inventory.md", inventory(t, a.server, root, branch, behind_txt))
+    r1 = write_if_changed(out / "implementation-inventory.md", inventory(t, server, root, branch, behind_txt, rechecked))
     r2 = write_if_changed(out / "documents-manifest.md", manifest(docs, root, branch, behind_txt))
-    r3 = write_if_changed(out / "usipdip-audit-bundle.md", bundle(root, out)) if a.bundle else "no pedido"
-    print(f"paquete único {r3}")
-    print(f"ref {ref} @ {t.sha}; servidor {a.server or 'no comprobado'}; inventario {r1}; manifiesto {r2}")
+    r3 = "omitido" if a.no_bundle else write_if_changed(out / "usipdip-audit-bundle.md", bundle(root, out))
+    print(f"ref {ref} @ {t.sha}; servidor {server or 'no comprobado'}{'' if rechecked or not server else ' (último conocido)'}; inventario {r1}; manifiesto {r2}; paquete único {r3}")
 
 
 if __name__ == "__main__":
