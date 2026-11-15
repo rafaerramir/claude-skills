@@ -45,7 +45,8 @@ Anything that builds, deploys, loads or needs the owner's answer → a task wind
 ## 5 · Sync ("sincroniza")
 For each new report in the inbox: check its claims against git (`git log`, branch, PR) at the level it states (code ·
 tests · merged · deployed · job done · data verified); then, once for all reports: `pending.md` lines, PRD task tables,
-the session log section, the handoff's State/Next; move the reports to `inbox/done/`; one notes commit. Then propose
+the session log section, the handoff's State/Next; `usipdip-docs` light mode for the reports' notes (documents map,
+`status:` with its evidence, open items missing from `pending.md`); move the reports to `inbox/done/`; one notes commit. Then propose
 the next task (§3) or dispatch it (§4).
 
 ## 6 · Rotate

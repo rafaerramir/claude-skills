@@ -41,6 +41,7 @@ The state is never in this skill: it is in the notes, git and the server.
 - Handoff STALE → compare each Next item with `git log --oneline` since; merged ones are done.
 - Server: `usipdip.ps1 status`, or one simple command per `ssh -i ~/.ssh/oracle_usipdip ubuntu@150.136.175.163` call.
 - Drift → fix the handoff's State/Next lines in place (check `git status --short outputs/handoffs/latest.md` first).
+  A note's `status:` or the documents map wrong for what this session touches → `usipdip-docs` (light mode, §1).
 
 ## 3 · Plan, then act
 **Feature lifecycle (13 Oct 2026, owner):** a page, source, module, table, migration or pipeline change → **`usipdip-plan`**

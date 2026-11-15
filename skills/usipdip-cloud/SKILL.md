@@ -92,6 +92,8 @@ open PRs. Server facts only from the owner's paste, marked as such. Every claim 
      under `raw/logs/` counts); the "latest" line of `raw/index.md`. Never edit raw content.
    - The `updated:` and description of each touched note in its index; code changed → mark the graph stale in
      `wiki/index.md` and put `.\infra\scripts\graphify.ps1 update .` in Next for the PC.
+   - **Documents** (15 Nov 2026, in step with `end-session` 4c): `usipdip-docs` light mode §1: new or moved notes → the
+     documents map; a changed state → `status:` with its evidence; open work missing from `pending.md` → one line.
    - One line in the session log for the result ("vault: wiki sin cambios · outputs: +1 plan · raw: sin cambios").
    - **Method and toolchain** (13 Oct 2026, in step with `end-session` 4b): an owner decision or a closed pillar gap →
      `docs/notes/working-method.md`; a tool added, removed, upgraded or first used → `docs/notes/toolchain.md`.
