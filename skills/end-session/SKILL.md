@@ -66,7 +66,10 @@ Before each note: `git status --short <note>`; if another session has it dirty, 
 4c. **Documents check, every session** (added 15 Nov 2026): run `usipdip-docs` light mode (§1; the skill carries the rules,
    this step only calls it). A new or moved note → its row in `docs/notes/project-documents-map.md`; a note whose subject
    changed state → its `status:` with the evidence level; open work found in a document and absent from `pending.md` →
-   one line there. Nothing changed → one line in the session log ("documentos: sin cambios"). Keep `usipdip-cloud` §5 in step.
+   one line there; **and regenerate the context pack** (`generate_context.py --server <server commit>`, step 4 of that skill:
+   code inventory + documents manifest for newcomers and AI auditors, in `outputs/context-packs/`; commit them with the
+   notes). Nothing changed → one line in the session log ("documentos: sin cambios; context pack: sin cambios"). Keep
+   `usipdip-cloud` §5 in step.
 5. **New raw logs** this session: a row each in `raw/logs/index.md` (file, what, captured UTC, SHA-256 first/last 8, note).
 6. **Handoff:** run the project `/handoff` command (replace `outputs/handoffs/latest.md`, never append). It must carry:
    `## State` (server commit per service, alembic, master, unmerged branches, the owner's untracked files),

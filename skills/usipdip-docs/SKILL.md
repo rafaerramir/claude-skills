@@ -1,6 +1,6 @@
 ---
 name: usipdip-docs
-description: 'Trigger words: "actualiza los documentos", "mapa de documentos", "audita documentos", "estado de los documentos", "docs sync" (any case), or called by `end-session` (§2 step 4c), the orchestrator''s "sincroniza" and `usipdip-continue` when a document''s state changed. Keeps the USIPDIP documentation true: the documents map (docs/notes/project-documents-map.md), each note''s status/updated lifecycle with the evidence behind it, folder indexes, and open items found in documents that pending.md lacks. Writes notes only; never code, never the server. Light mode (a few lines) every session; full audit on request.'
+description: 'Trigger words: "actualiza los documentos", "mapa de documentos", "audita documentos", "estado de los documentos", "docs sync" (any case), or called by `end-session` (§2 step 4c), the orchestrator''s "sincroniza" and `usipdip-continue` when a document''s state changed. Keeps the USIPDIP documentation true: the documents map (docs/notes/project-documents-map.md), each note''s status/updated lifecycle with the evidence behind it, folder indexes, and open items found in documents that pending.md lacks. Writes notes only; never code, never the server. Also regenerates the context pack for newcomers and AI auditors (outputs/context-packs: implementation inventory from the code, documents manifest). Light mode (a few lines) every session; full audit on request.'
 ---
 
 # USIPDIP docs (notes writer, owner's design, 15 Nov 2026)
@@ -27,7 +27,18 @@ Input: `git diff --name-only <session start>..HEAD`, the inbox reports of this s
    callout. Only notes this session made untrue; never a sweep.
 3. **Open work found inside a document and absent from `pending.md`** (search by key words AND by reading the section) →
    one line in the top block of `pending.md`, exact next action, whose yes. Never delete or reword others' lines.
-4. Nothing changed → write nothing; one line for the session log: "documentos: sin cambios".
+4. **Regenerate the context pack** (always, ~8 s, writes only when the body changed):
+   `python -I C:\Users\Shysa\claude-skills\skills\usipdip-docs\generate_context.py --server <server commit>`
+   (server commit from the SessionStart hook block, the handoff, or `ssh ... "cd ~/usipdip && git rev-parse --short HEAD"`;
+   without it the "servidor" column is "—"). It writes `outputs/context-packs/implementation-inventory.md` (code at
+   `master`: routes, tables, Celery + beat, sources, lenses, pages, each compared with the server commit) and
+   `documents-manifest.md` (every knowledge document from the working tree). Both are generated: **never edit them by
+   hand**. They are for a newcomer or an AI auditor, entry point `outputs/context-packs/AUDITOR-START-HERE.md` (hand-written,
+   stable: edit it only when the reading order, rules or what-is-not-in-the-repo change). When the owner wants to hand the
+   pack to an outside AI that cannot read the repository, add `--bundle` (writes `usipdip-audit-bundle.md`: guide +
+   inventory + manifest + map in one file; on request only, not every session) and say it does not carry the documents'
+   own text.
+5. Nothing else changed → one line for the session log: "documentos: sin cambios; context pack: <escrito|sin cambios>".
 
 ### Status ladder and its evidence (never skip a rung, never overclaim)
 | Status | Means | Minimum evidence to write it |
